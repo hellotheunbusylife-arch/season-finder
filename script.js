@@ -1,6 +1,104 @@
 const main = document.querySelector("main");
 const startButton = document.getElementById("start-button");
 
+const analyticsMeasurementId = "G-Y9ZDBLWDJD";
+const analyticsConsentKey = "seasonFinderAnalyticsConsent";
+let analyticsLoaded = false;
+let analyticsEnabled = false;
+let analyticsPageViewed = false;
+let analyticsQuizCompleted = false;
+
+function analyticsAllowedEnvironment() {
+  return !window.location.hostname.match(/^(localhost|127(?:\.\d{1,3}){3}|::1)$/) && !navigator.webdriver;
+}
+
+function trackAnalyticsEvent(name) {
+  if (analyticsEnabled && typeof window.gtag === "function") {
+    window.gtag("event", name);
+  }
+}
+
+function loadAnalytics() {
+  if (!analyticsAllowedEnvironment()) return;
+  if (analyticsLoaded) {
+    analyticsEnabled = true;
+    window.gtag("consent", "update", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    return;
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", analyticsMeasurementId, {
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  window.gtag("consent", "update", {
+    analytics_storage: "granted",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsMeasurementId}`;
+  document.head.appendChild(script);
+  analyticsLoaded = true;
+  analyticsEnabled = true;
+}
+
+function acceptAnalytics() {
+  localStorage.setItem(analyticsConsentKey, "accepted");
+  document.getElementById("analytics-consent").hidden = true;
+  loadAnalytics();
+  if (!analyticsPageViewed) {
+    trackAnalyticsEvent("page_view");
+    analyticsPageViewed = true;
+  }
+}
+
+function declineAnalytics() {
+  localStorage.setItem(analyticsConsentKey, "declined");
+  if (typeof window.gtag === "function") {
+    window.gtag("consent", "update", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  }
+  analyticsEnabled = false;
+  document.getElementById("analytics-consent").hidden = true;
+}
+
+function openAnalyticsPreferences(event) {
+  event.preventDefault();
+  document.getElementById("analytics-consent").hidden = false;
+  document.getElementById("accept-analytics").focus();
+}
+
+function initializeAnalyticsConsent() {
+  if (!analyticsAllowedEnvironment()) return;
+  document.getElementById("analytics-preferences-link").addEventListener("click", openAnalyticsPreferences);
+  document.getElementById("accept-analytics").addEventListener("click", acceptAnalytics);
+  document.getElementById("decline-analytics").addEventListener("click", declineAnalytics);
+  const preference = localStorage.getItem(analyticsConsentKey);
+  if (preference === "accepted") {
+    loadAnalytics();
+    trackAnalyticsEvent("page_view");
+    analyticsPageViewed = true;
+  } else if (!preference) {
+    document.getElementById("analytics-consent").hidden = false;
+  }
+}
+
+initializeAnalyticsConsent();
+
 // ========================================
 // EMOTIONAL SEASON DEFINITIONS
 // ========================================
@@ -754,6 +852,7 @@ function shuffle(array) {
 // ========================================
 
 function startReflection() {
+  trackAnalyticsEvent("quiz_start");
   currentQuestion = 0;
   userAnswers = [];
 
@@ -1126,6 +1225,10 @@ function showResult() {
 // ========================================
 
 function renderResultPage(content) {
+  if (!analyticsQuizCompleted) {
+    trackAnalyticsEvent("quiz_complete");
+    analyticsQuizCompleted = true;
+  }
   const isInsufficient = content.type === "INSUFFICIENT";
 
   const isOverlapping = content.type === "OVERLAPPING";
@@ -1434,7 +1537,15 @@ ${recommendationSection}
 
   document
     .getElementById("restart-button")
-    .addEventListener("click", startReflection);
+    .addEventListener("click", () => {
+      trackAnalyticsEvent("quiz_restart");
+      analyticsQuizCompleted = false;
+      startReflection();
+    });
+
+  main.querySelectorAll(".recommendation-item a").forEach((link) => {
+    link.addEventListener("click", () => trackAnalyticsEvent("product_click"));
+  });
 
   main.querySelector("h1").focus();
 
