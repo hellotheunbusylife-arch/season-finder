@@ -537,18 +537,27 @@ main:has(.result-page) {
    ======================================== */
 
 .reflection-section {
-    margin: 0;
-    padding: 28px 0;
+    margin: 24px 0 32px;
+    padding: 24px;
+    background: #FFFDF5;
+}
+
+.reflection-section h2 {
+    margin: 0 0 14px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--result-accent, var(--olive));
 }
 
 .reflection-section .reflection-question {
     max-width: 680px;
-    font-size: clamp(19px, 2.5vw, 23px);
-    font-weight: 400;
+    font-size: 18px;
+    font-weight: 700;
     font-style: italic;
     line-height: 1.65;
 
-    color: var(--olive);
+    color: var(--result-accent, var(--olive));
 }
 
 /* ========================================
@@ -786,7 +795,7 @@ body > footer p {
     min-width: 0;
     padding: 22px 24px;
 
-    background: var(--detail-background, var(--linen));
+    background: #FFFDF5;
 
     border-left: 3px solid
     var(--detail-color, var(--olive));
@@ -804,7 +813,7 @@ body > footer p {
     max-width: 760px;
     margin: 0;
     font-size: var(--font-medium);
-    font-weight: 400;
+    font-weight: 700;
     font-style: italic;
     line-height: 1.75;
     color: var(--ink);
@@ -1474,6 +1483,18 @@ body > footer p {
     line-height: 1.7;
 }
 
+.season-result-block .reflection-section {
+    margin: 24px 0 32px;
+    padding: 24px;
+    background: #FFFDF5;
+}
+
+.season-result-block .reflection-section h2 {
+    margin-bottom: 14px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
 /* Between seasons */
 
 .season-result-block .between-seasons-section {
@@ -1657,8 +1678,8 @@ body > footer p {
 .season-result-block .reflection-question,
 .season-result-block .personalized-reflection > p {
     font-family: "Lora", "Times New Roman", serif;
-    font-size: 16px;
-    font-weight: 400;
+    font-size: 18px;
+    font-weight: 700;
     font-style: italic;
     line-height: 1.8;
     color: var(--result-accent, #53664A);
